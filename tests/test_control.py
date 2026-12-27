@@ -50,7 +50,7 @@ def test_handlers(
     handlers.get("UNK", lambda: None)()
 
     # tv
-    for action in [handlers.get("KEY_KP7"), commands["tv_on"]]:
+    for action in [handlers["KEY_KP7"], commands["tv_on"]]:
         action()
         assert some_on(relays, [1])
         assert ysp.is_power_on
@@ -58,7 +58,7 @@ def test_handlers(
         assert ysp.is_5beam
         ysp.reset()
 
-    for action in [handlers.get("KEY_KP4"), commands["tv_off"]]:
+    for action in [handlers["KEY_KP4"], commands["tv_off"]]:
         action()
         assert all_off(relays)
         assert ysp.is_power_off
@@ -67,7 +67,7 @@ def test_handlers(
         ysp.reset()
 
     # music stream
-    for action in [handlers.get("KEY_KP9"), commands["streaming_on"]]:
+    for action in [handlers["KEY_KP9"], commands["streaming_on"]]:
         action()
         assert some_on(relays, [1])
         assert ysp.is_power_on
@@ -75,7 +75,7 @@ def test_handlers(
         assert ysp.is_stereo
         ysp.reset()
 
-    for action in [handlers.get("KEY_KP6"), commands["streaming_off"]]:
+    for action in [handlers["KEY_KP6"], commands["streaming_off"]]:
         action()
         assert all_off(relays)
         assert ysp.is_power_off
@@ -84,7 +84,7 @@ def test_handlers(
         ysp.reset()
 
     # turntable
-    for action in [handlers.get("KEY_KP8"), commands["turntable_on"]]:
+    for action in [handlers["KEY_KP8"], commands["turntable_on"]]:
         action()
         assert some_on(relays, [1, 3])
         assert ysp.is_power_on
@@ -92,7 +92,7 @@ def test_handlers(
         assert ysp.is_stereo
         ysp.reset()
 
-    for action in [handlers.get("KEY_KP5"), commands["turntable_off"]]:
+    for action in [handlers["KEY_KP5"], commands["turntable_off"]]:
         action()
         assert all_off(relays)
         assert ysp.is_power_off
@@ -101,14 +101,14 @@ def test_handlers(
         ysp.reset()
 
     # printer
-    for action in [handlers.get("KEY_KPMINUS"), commands["printer_on"]]:
+    for action in [handlers["KEY_KPMINUS"], commands["printer_on"]]:
         action()
         assert some_on(relays, [4])
         assert not ysp.is_power_on
         assert ysp.power_state is None
         ysp.reset()
 
-    for action in [handlers.get("KEY_KPPLUS"), commands["printer_off"]]:
+    for action in [handlers["KEY_KPPLUS"], commands["printer_off"]]:
         action()
         assert all_off(relays)
         assert not ysp.is_power_on
