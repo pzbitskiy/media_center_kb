@@ -156,7 +156,8 @@ class TV(YspPoweredDevice, YspSoundDevice):
         """
         power on soundbar
         turn on soundbar
-        select TV/STB channel
+        select DVD (HDMI) channel: the Apple TV plays via AirPlay,
+        TV/STB channel is the bluetooth receiver
         select 5 beam
         select cinema mode
         IR/radio to switch on projector?
@@ -164,7 +165,7 @@ class TV(YspPoweredDevice, YspSoundDevice):
         self._relay.on()
         YspPoweredDevice.on(self)
 
-        self._ysp.set_input_tv()
+        self._ysp.set_input_dvd()
         self._ysp.set_5beam()
         self._ysp.set_dsp_cinema()
         self._owner.current = self

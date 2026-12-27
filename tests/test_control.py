@@ -54,7 +54,7 @@ def test_handlers(
         action()
         assert some_on(relays, [1])
         assert ysp.is_power_on
-        assert ysp.is_input_tv
+        assert ysp.is_input_dvd
         assert ysp.is_5beam
         ysp.reset()
 
@@ -62,7 +62,7 @@ def test_handlers(
         action()
         assert all_off(relays)
         assert ysp.is_power_off
-        assert not ysp.is_input_tv
+        assert not ysp.is_input_dvd
         assert not ysp.is_input_aux1
         ysp.reset()
 
@@ -198,7 +198,7 @@ def test_airplay_from_off(relays: WrapRelays, ysp: YspMock, nosleep):
 @pytest.mark.parametrize(
     "source, input_name, sound_mode, on_relays",
     [
-        ("tv", "tv", "5beam", [1]),
+        ("tv", "dvd", "5beam", [1]),
         ("streaming", "tv", "stereo", [1]),
         ("turntable", "aux1", "stereo", [1, 3]),
     ],
@@ -273,7 +273,7 @@ def test_airplay_after_reset(relays: WrapRelays, ysp: YspMock, nosleep):
     commands["tv_on"]()
     commands["off"]()
     commands["airplay_on"]()
-    commands["tv_on"]()
+    commands["streaming_on"]()
     commands["airplay_off"]()
     assert some_on(relays, [1])
     assert ysp.is_power_on
@@ -391,7 +391,7 @@ def test_airplay_idempotent(relays: WrapRelays, ysp: YspMock, nosleep):
     commands["airplay_off"]()
     assert ysp.power_state is None
 
-    commands["tv_on"]()
+    commands["streaming_on"]()
     commands["airplay_on"]()
     commands["airplay_on"]()
     commands["airplay_off"]()
@@ -407,7 +407,7 @@ def test_airplay_lost_off_hook(relays: WrapRelays, ysp: YspMock, nosleep):
     _ = nosleep
 
     commands = media_center_kb.control.Controller(relays, ysp).commands_map()
-    commands["tv_on"]()
+    commands["streaming_on"]()
     commands["airplay_on"]()
     # off hook lost, then the soundbar is put to standby with its remote
     ysp.power_off()
