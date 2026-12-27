@@ -25,32 +25,37 @@ class EntityMock:
         self.value = value
 
 
-def test_update_all():
-    """all devices are synced to HA"""
+SWITCHES = ["_tv_switch", "_turntable_switch", "_bt_switch", "_printer_switch"]
+VOLUMES = ["_tv_volume", "_turntable_volume", "_bt_volume"]
+
+
+def ha_device(states, restored=None):
+    """HA device with mocked entities and devices, airplay plays over the restored device"""
     device = SmartOutletHaDevice.__new__(SmartOutletHaDevice)
     device._devices = {
         name: SimpleNamespace(volume=vol, state=lambda on=on: on)
-        for name, vol, on in [
-            ("tv", 10, False),
-            ("turntable", 20, False),
-            ("bt", 30, True),
-            ("printer", None, True),
-            ("airplay", None, False),
-        ]
+        for name, (vol, on) in states.items()
     }
-    entities = [
-        "_tv_volume",
-        "_turntable_volume",
-        "_bt_volume",
-        "_tv_switch",
-        "_turntable_switch",
-        "_bt_switch",
-        "_printer_switch",
-        "_airplay_active",
-    ]
-    mocks = {name: EntityMock() for name in entities}
+    device._devices["airplay"].restores = (
+        lambda source: restored is not None and source is device._devices[restored]
+    )
+    mocks = {name: EntityMock() for name in VOLUMES + SWITCHES + ["_airplay_active"]}
     for name, mock in mocks.items():
         setattr(device, name, mock)
+    return device, mocks
+
+
+def test_update_all():
+    """all devices are synced to HA"""
+    device, mocks = ha_device(
+        {
+            "tv": (10, False),
+            "turntable": (20, False),
+            "bt": (30, True),
+            "printer": (None, True),
+            "airplay": (None, False),
+        }
+    )
 
     device.update_all()
 
@@ -64,6 +69,24 @@ def test_update_all():
         "_printer_switch": True,
         "_airplay_active": False,
     }
+
+
+@pytest.mark.parametrize("source", ["tv", "turntable", "bt"])
+def test_update_all_airplay_over_source(source):
+    """the source airplay plays over stays on, e.g. to keep the projector on"""
+    states = {name: (None, False) for name in ("tv", "turntable", "bt", "printer")}
+    states["airplay"] = (None, True)
+    device, mocks = ha_device(states, restored=source)
+
+    device.update_all()
+
+    assert {name: mocks[name].value for name in SWITCHES} == {
+        "_tv_switch": source == "tv",
+        "_turntable_switch": source == "turntable",
+        "_bt_switch": source == "bt",
+        "_printer_switch": False,
+    }
+    assert mocks["_airplay_active"].value is True
 
 
 @pytest.mark.parametrize("cls", [CachedBinarySensor, CachedSwitch])

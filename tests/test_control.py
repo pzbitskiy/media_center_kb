@@ -280,6 +280,50 @@ def test_airplay_after_reset(relays: WrapRelays, ysp: YspMock, nosleep):
     assert ysp.is_input_tv
 
 
+def test_airplay_restores_query(relays: WrapRelays, ysp: YspMock, nosleep):
+    """the source airplay plays over is reported until the session ends or loses the soundbar"""
+    _ = nosleep
+
+    controller = media_center_kb.control.Controller(relays, ysp)
+    commands = controller.commands_map()
+    airplay = powered(controller, "airplay")
+    assert isinstance(airplay, media_center_kb.control.AirPlayReceiver)
+    tv, bt = powered(controller, "tv"), powered(controller, "bt")
+
+    # started with the soundbar off: nothing to restore
+    commands["airplay_on"]()
+    assert not airplay.restores(tv)
+    commands["airplay_off"]()
+
+    commands["tv_on"]()
+    assert not airplay.restores(tv)
+    commands["airplay_on"]()
+    assert not tv.state()
+    assert airplay.restores(tv)
+    assert not airplay.restores(bt)
+    # another stream of the same session
+    commands["airplay_on"]()
+    assert airplay.restores(tv)
+    commands["airplay_off"]()
+    assert tv.state()
+    assert not airplay.restores(tv)
+
+    # the source switched off during the session is off
+    commands["airplay_on"]()
+    commands["tv_off"]()
+    assert not airplay.restores(tv)
+    commands["airplay_off"]()
+    assert not tv.state()
+    assert not airplay.restores(tv)
+
+    # another source selected during the session replaces it
+    commands["tv_on"]()
+    commands["airplay_on"]()
+    commands["streaming_on"]()
+    assert not airplay.restores(tv)
+    assert not airplay.restores(bt)
+
+
 def test_airplay_preempted(relays: WrapRelays, ysp: YspMock, nosleep):
     """other source selected during the session is left alone"""
     _ = nosleep

@@ -123,7 +123,9 @@ into the soundbar DVD input. Its session hooks call `mediackb-airplay`, which ta
   Inputs selected with the soundbar's own remote are not tracked.
 - AirPlay volume (e.g. the Apple TV remote) sets the soundbar volume while AirPlay owns the soundbar,
   capped at `AIRPLAY_MAX_VOLUME_PCT`
-- Home Assistant gets an `AirPlay` device with a read-only `Active` sensor
+- Home Assistant gets an `AirPlay` device with a read-only `Active` sensor.
+  The source AirPlay plays over (TV, BT or turntable) stays ON in Home Assistant during the session,
+  so automations bound to it, e.g. the projector power, are not triggered
 
 #### HDMI audio
 

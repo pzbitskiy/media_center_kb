@@ -368,9 +368,17 @@ class SmartOutletHaDevice:  # pylint: disable=too-many-instance-attributes
         self._turntable_volume.set_value(self._devices["turntable"].volume)
         self._bt_volume.set_value(self._devices["bt"].volume)
 
-        self._tv_switch.update_state(self._devices["tv"].state())
-        self._turntable_switch.update_state(self._devices["turntable"].state())
-        self._bt_switch.update_state(self._devices["bt"].state())
+        airplay = self._devices["airplay"]
+
+        def source_on(name: str) -> bool:
+            # A source AirPlay plays over stays on: it is turned back on when the session ends.
+            # Reporting it off would trigger HA automations, e.g. power the projector off.
+            device = self._devices[name]
+            return device.state() or airplay.restores(device)  # type: ignore[attr-defined]
+
+        self._tv_switch.update_state(source_on("tv"))
+        self._turntable_switch.update_state(source_on("turntable"))
+        self._bt_switch.update_state(source_on("bt"))
         self._printer_switch.update_state(self._devices["printer"].state())
         self._airplay_active.update_state(self._devices["airplay"].state())
 

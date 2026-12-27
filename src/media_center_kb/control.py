@@ -399,6 +399,16 @@ class AirPlayReceiver(YspPoweredDevice):
     def state(self) -> bool:
         return self._owner.current is self
 
+    def restores(self, device: PoweredDevice) -> bool:
+        """True while AirPlay plays over the device: it was on when the session started
+        and is turned back on when the session ends, so it is not really off.
+        """
+        return (
+            self.state()
+            and self._snapshot is not None
+            and self._snapshot.owner is device
+        )
+
     def set_client_model(self, model: str):
         """Select the profile for the AirPlay client model (e.g. "AppleTV11,1", "iPhone14,5").
         shairport-sync reports it on the client session setup, usually before on(),
